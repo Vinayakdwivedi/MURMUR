@@ -16,6 +16,7 @@ memory store and do not mix them.
 """
 
 import inspect
+import time
 
 import numpy as np
 import torch
@@ -110,6 +111,10 @@ class FrameEncoder:
         if not isinstance(imgs, (list, tuple)):
             imgs = [imgs]
 
+        if self.dev == "cuda":
+            torch.cuda.synchronize()
+        started = time.perf_counter()
+
         if self.kind == "dinov2":
             px = self._dino_pixels(imgs)
             out = self.model(pixel_values=px)
@@ -145,6 +150,11 @@ class FrameEncoder:
             patches = vo.last_hidden_state[:, :n]   # drop padding tokens
 
         emb = F.normalize(emb.float(), p=2, dim=-1).cpu().numpy()
+        if self.dev == "cuda":
+            torch.cuda.synchronize()
+        elapsed = time.perf_counter() - started
+        print(f"Encoder time: {elapsed * 1000 / len(imgs):.2f} ms/image ({len(imgs)} images)")
+
         if not return_patches:
             return emb, None, grid
         return emb, patches.float().cpu().numpy(), grid
