@@ -3,14 +3,17 @@ from pathlib import Path
 
 import numpy as np
 from memory.rellis_loader import load_rellis
-
+""" 
+Run this
+/home/vinayak/miniconda3/envs/rover-map/bin/python /home/vinayak/furnace/temporal-memory/test-pose.py
+"""
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--sequence", default="00000")
     args = parser.parse_args()
 
-    data_root = Path(__file__).resolve().parent / "rellis-data"
+    data_root = Path(__file__).resolve().parent / "memory" / "rellis-data"
     seq_dir = data_root / "rellis" / "Rellis-3D" / args.sequence
     poses_path = (
         data_root
@@ -34,12 +37,15 @@ def main():
     err = np.angle(np.exp(1j * (yaw[1:][mv] - heading)))
     print("yaw error vs travel direction: median", np.degrees(np.median(np.abs(err))).round(1), "deg")
 
+    import matplotlib
+    matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     plt.plot(P[:, 0], P[:, 1])
     plt.axis("equal")
     plt.savefig("full_path.png")
-    plt.show()
+    plt.close()
+    print("saved full_path.png")
     # circular mean and spread of the yaw-vs-travel error
     c = np.exp(1j * err)
     mean_off = np.degrees(np.angle(c.mean()))
