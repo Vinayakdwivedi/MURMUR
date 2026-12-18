@@ -82,8 +82,8 @@ def main():
         plt.savefig("stored_memory_frames.png", dpi=150)
     print(f"stored {mem.stats['stored']} / {mem.stats['seen']} frames, dim {D}")
     
-    img = Image.open(files[frame_id])
-    img.show()
+    # img = Image.open(files[frame_id])
+    # img.show()
     # ---- READ: one on-demand recall, as the rover would do when it needs it ----
     t_q, xyz_q, yaw_q = poses[q]
     e_q = l2(enc.encode_images([Image.open(files[q]).convert("RGB")]))[0]
